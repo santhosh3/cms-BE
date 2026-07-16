@@ -1,0 +1,121 @@
+enum ColumnType {
+  string
+  text
+  integer
+  boolean
+}
+
+enum OnDeleteAction {
+  CASCADE
+  SET_NULL
+  RESTRICT
+  NO_ACTION
+}
+
+input ForeignKeyInput {
+  referencesTable: String!
+  referencesColumn: String!
+  onDelete: OnDeleteAction
+}
+
+input FieldDefinitionInput {
+  name: String!
+  type: ColumnType!
+  required: Boolean!
+  primaryKey: Boolean
+  autoIncrement: Boolean
+  unique: Boolean
+  length: Int
+  min: Int
+  max: Int
+  defaultValue: String
+  foreignKey: ForeignKeyInput
+}
+
+input CreateTableInput {
+  tableName: String!
+  fields: [FieldDefinitionInput!]!
+}
+
+type ColumnRelation {
+  fromColumn: String!
+  toTable: String!
+  toColumn: String!
+  onDelete: String!
+}
+
+type FieldInfo {
+  name: String!
+  type: String!
+  required: Boolean!
+  primaryKey: Boolean!
+  defaultValue: String
+}
+
+type TableSchemaInfo {
+  tableName: String!
+  fields: [FieldInfo!]!
+  relations: [ColumnRelation!]!
+}
+
+type CreateTableResponse {
+  success: Boolean!
+  message: String!
+  tableName: String
+}
+
+type Query {
+  healthCheck: String!
+  getDatabaseSchema: [TableSchemaInfo!]!
+}
+
+type Mutation {
+  createDynamicTable(input: CreateTableInput!): CreateTableResponse!
+}
+
+enum FieldUiComponent {
+  text
+  number
+  checkbox
+  singleSelect
+}
+
+type SelectOption {
+  label: String!
+  value: String!
+}
+
+type ValidationRules {
+  required: Boolean!
+  min: Int
+  max: Int
+  pattern: String
+}
+
+type FormFieldMeta {
+  key: String!
+  label: String!
+  component: FieldUiComponent!
+  defaultValue: String!
+  placeholder: String
+  options: [SelectOption!]
+  validation: ValidationRules!
+}
+
+# The grouped structure matching your preferred layout
+type DynamicFormGroups {
+  Text: [FormFieldMeta!]
+  Bool: [FormFieldMeta!]
+  Number: [FormFieldMeta!]
+  Enumuration: [FormFieldMeta!]
+  Relation: [FormFieldMeta!]
+}
+
+type UiSchemaResponse {
+  tableFormFields: [FormFieldMeta!]!
+  columnFormFields: DynamicFormGroups!
+}
+
+type Query {
+  getUiFormSchema: UiSchemaResponse!
+}
