@@ -1,4 +1,4 @@
 node_modules
 dynamic_database.sqlite
-
-
+user.json
+.env
